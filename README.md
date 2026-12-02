@@ -25,28 +25,40 @@ $ gem install debounced
 
 ## Usage
 
+Debounced runs as two processes that talk over a Unix socket:
+
+- **The server** keeps one timer per activity. It is a standalone executable that loads only the gem and a
+  config file.
+- **Your application** sends activity to the server through `Debounced::ServiceProxy`, and runs the callbacks the
+  server sends back when timers expire.
+
+Both load the same config file, so they agree on the socket.
+
 ### Configuration
 
 ```ruby
-# config/initializers/debounced.rb
+# config/debounced.rb
 Debounced.configure do |config|
   config.socket_descriptor = '/tmp/my_app.debounceEvents'
   config.wait_timeout = 3 # idle timeout in seconds for a given activity descriptor
 end
 ```
 
+By default the gem logs to stdout through `semantic_logger`. Set `config.logger` to use another logger.
+
 ### Starting the server
 
-Start the debounce server with:
-
 ```bash
-$ bundle exec rake debounced:server
+$ bundle exec debounced-server --config config/debounced.rb
 ```
 
-In your Ruby application code:
+### Debouncing activity in your application
+
+Load the same config file, then create a proxy:
 
 ```ruby
 require 'debounced'
+require_relative 'config/debounced'
 
 # Start a background thread to receive notification that events are ready to be handled after debounce wait is complete
 proxy = Debounced::ServiceProxy.new
@@ -87,6 +99,22 @@ proxy.debounce_activity("my-event-123", 5, event.debounce_callback)
 proxy.debounce_activity("my-event-123", 5, event.debounce_callback)
 # 5 seconds later the event is published!
 # > Publishing event: #<MyEvent:0x00007f9b1b8b3b40 @test_id="Hello World">
+```
+
+### In a Rails application
+
+Load the config file from an initializer. The initializer is also the place for settings that only apply to your
+application: Rails' logger, and an `error_handler` for callbacks that raise (callbacks run in your application, never in
+the server).
+
+```ruby
+# config/initializers/debounced.rb
+require Rails.root.join('config/debounced')
+
+Debounced.configure do |config|
+  config.logger = Rails.logger
+  config.error_handler = ->(error, callback) { Rails.error.report(error, context: { callback: callback.as_json }) }
+end
 ```
 
 ### Shutting down

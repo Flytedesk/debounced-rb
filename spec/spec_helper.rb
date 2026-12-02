@@ -3,7 +3,10 @@ require "debounced"
 
 if ENV['LOG_TO_STDOUT'] == 'true'
   SemanticLogger.add_appender(io: $stdout)
+else
+  SemanticLogger.add_appender(file_name: 'debounced_spec.log')
 end
+Debounced.configuration.logger = SemanticLogger['Debounced']
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure

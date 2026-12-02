@@ -1,0 +1,19 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'optparse'
+require 'debounced'
+require 'debounced/server'
+
+# Write each log line as it happens; Ruby buffers stdout when it isn't a terminal (e.g. on Heroku)
+$stdout.sync = true
+
+config_file = nil
+OptionParser.new do |opts|
+  opts.banner = 'Usage: debounced-server [--config FILE]'
+  opts.on('--config FILE', 'Ruby file that calls Debounced.configure') { |file| config_file = file }
+end.parse!
+
+load File.expand_path(config_file) if config_file
+
+Debounced::Server.new(Debounced.configuration.socket_descriptor).listen

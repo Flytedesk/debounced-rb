@@ -1,5 +1,4 @@
 require 'debounced/version'
-require 'debounced/railtie' if defined?(Rails)
 require 'debounced/no_server_error'
 require 'debounced/socket_conflict_error'
 require 'debounced/service_proxy'
@@ -32,7 +31,7 @@ module Debounced
     def logger
       return @logger if defined? @logger
 
-      SemanticLogger.add_appender(file_name: 'debounced_proxy.log', formatter: :color)
+      SemanticLogger.add_appender(io: $stdout)
       SemanticLogger.default_level = ENV.fetch('LOG_LEVEL', 'info')
       @logger = SemanticLogger['ServiceProxy']
     end
