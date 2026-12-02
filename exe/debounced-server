@@ -5,6 +5,9 @@ require 'optparse'
 require 'debounced'
 require 'debounced/server'
 
+# Write each log line as it happens; Ruby buffers stdout when it isn't a terminal (e.g. on Heroku)
+$stdout.sync = true
+
 config_file = nil
 OptionParser.new do |opts|
   opts.banner = 'Usage: debounced-server [--config FILE]'
