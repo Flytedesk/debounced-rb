@@ -17,6 +17,8 @@ Gem::Specification.new do |gem|
 
   # Specify which files should be added to the gem when it is released.
   gem.files = Dir.glob("{lib,exe}/**/*") + %w[README.md CHANGELOG.md]
+  gem.bindir = "exe"
+  gem.executables = ["debounced-server"]
   gem.require_paths = ["lib"]
 
   # # Dependencies
