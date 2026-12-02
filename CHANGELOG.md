@@ -5,7 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.0.0] - Unreleased
+## [4.0.0] - 2026-12-03
+
+### Added
+
+- `debounced-server` executable, which starts the server without booting the host application; `--config FILE` loads
+  a Ruby file that calls `Debounced.configure`.
+  - The previous `debounced:server` rake task booted the whole host application (every gem in its bundle, plus its app 
+    code) only to read the socket path, so the server used as much memory as the app. The executable loads only the gem
+    and the config file, so the server uses about as much memory as the gem alone.
+
+### Changed
+
+- The default logger writes to stdout instead of `debounced_proxy.log`
+
+### Removed
+
+- The `debounced:server` rake task and the Railtie that loaded it; start the server with `debounced-server` instead
+
+## [3.0.0] - 2026-11-12
 
 ### Changed
 
