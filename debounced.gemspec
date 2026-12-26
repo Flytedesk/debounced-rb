@@ -26,7 +26,7 @@ Gem::Specification.new do |gem|
   gem.add_dependency "concurrent-ruby", "~> 1.0"
   gem.add_dependency "io-event", "~> 1.21"
   gem.add_dependency "json", ">= 2.19", "< 4.0"
-  gem.add_dependency "semantic_logger", ">= 4.17", "< 6.0"
+  gem.add_dependency "semantic_logger", ">= 4.17", "< 7.0"
   gem.add_dependency 'logger'
 
   # Development dependencies
